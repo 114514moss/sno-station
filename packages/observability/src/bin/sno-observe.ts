@@ -4,6 +4,7 @@ import { writeSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import { z } from "zod";
 import { detectProjectId, laneForEventType, normalizeGitRemote } from "../index.js";
+import { runExport, runTimeline, runVerify } from "../internal/cli-commands.js";
 import { sha256Hex } from "../internal/hash.js";
 import { SnoObserveRuntime } from "../internal/runtime.js";
 import { agentIdSchema, eventTypeSchema, parseEventInput, payloadSchemas } from "../internal/schemas.js";
@@ -81,6 +82,9 @@ function errorLine(error: unknown): string {
 
 async function main(): Promise<number> {
 	const args = process.argv.slice(2);
+	if (args[0] === "export") return runExport(args.slice(1));
+	if (args[0] === "verify") return runVerify(args.slice(1));
+	if (args[0] === "timeline") return runTimeline(args.slice(1));
 	if (args[0] === "flush" && args.length === 1) {
 		try {
 			await new SnoObserveRuntime().drain();

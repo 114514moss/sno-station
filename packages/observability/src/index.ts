@@ -2,6 +2,8 @@ export { getSnoProfileDir } from "./internal/paths.js";
 export { bootstrapIdentity } from "./internal/identity.js";
 export { detectProjectId, normalizeGitRemote } from "./internal/project-id.js";
 import type { ClaimCode, ClaimResult } from "./internal/device-claim.js";
+import type { ExportFilter } from "./internal/export-filter.js";
+import type { ExportOptions } from "./internal/export.js";
 import { type RuntimeOptions, SnoObserveRuntime } from "./internal/runtime.js";
 import { parseEventInput } from "./internal/schemas.js";
 import type {
@@ -62,11 +64,7 @@ function createApi(runtime: SnoObserveRuntime) {
 		resume(): Promise<ConsentValue> {
 			return runtime.resume();
 		},
-		export(options?: {
-			format?: ExportFormat;
-			path?: string;
-			includeData?: boolean;
-		}): ExportResult {
+		export(options?: ExportOptions): ExportResult {
 			return runtime.export(options);
 		},
 	};
@@ -188,7 +186,9 @@ export type {
 	Event,
 	EventLane,
 	EventType,
+	ExportFilter,
 	ExportFormat,
+	ExportOptions,
 	JsonObject,
 	RuntimeOptions,
 	ShutdownResult,

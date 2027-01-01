@@ -92,3 +92,19 @@ are not provided by this package.
 - `snoObserve.shutdown()`
 
 Flat exports with the same names are also available for host integrations that prefer direct imports.
+
+## Local audit CLI
+
+The package ships `dist/bin/sno-observe.js`, with read-only local commands that never network, flush, emit events, or migrate the buffer:
+
+```bash
+node dist/bin/sno-observe.js export --path=events.tar.gz
+node dist/bin/sno-observe.js export --format=jsonl --agent=codex --lane=memory --since-ms=1700000000000
+node dist/bin/sno-observe.js timeline --agent=codex --order=desc --limit=50 --payload=true
+node dist/bin/sno-observe.js verify --json
+```
+
+- `export` supports `--format=tarball|jsonl|csv`, `--path=<file>`, `--data=false` (write only the selected file), repeated/comma-separated `--agent`, `--lane`, `--event-type`, and inclusive `--since-ms` / `--until-ms` bounds. Without `--path`, write the selected bytes to stdout; JSONL/CSV/tarball are treated as sensitive local artifacts. `--path` rejects runtime profile files and the profile directory.
+- `timeline` returns a stable `timeline.v1` JSON object ordered by `(ts_edge_ms, rowid)`, with filters, `--order=asc|desc`, `--limit=1..500`, and optional full payload via `--payload=true`.
+- `verify` recomputes local canonical hashes, compares SQLite projections to the stored envelope, checks sequence/prev continuity and `chain_tail` metadata. Exit codes: `0` retained rows verified, `1` corrupt rows, `2` argument/read error, `3` partial/unavailable coverage (for example a retained suffix after retention, or a missing buffer). It is local evidence only; `snoObserve.audit.verify()` remains the remote server check.
+- Read commands copy the buffer into a private temporary directory, open only that copy with `readonly: true`, and never call the writable `BufferStore` constructor or modify the original database. `consent=off` terminal rows remain included.
